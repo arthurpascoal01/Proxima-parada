@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Próxima Parada — explore sem pressa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mint:#1fbf94;
+  --mint-deep:#0f9c78;
+  --mint-soft:#e3f7f1;
+  --petrol:#0e3a44;
+  --petrol-2:#1b5766;
+  --gray:#67747c;
+  --gray-light:#eef2f2;
+  --bg:#f5f8f7;
+  --panel:rgba(255,255,255,0.7);
+  --panel-solid:#ffffff;
+  --border:rgba(14,58,68,0.10);
+  --font-display:'Sora', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:
+    radial-gradient(1000px 600px at 90% -8%, rgba(31,191,148,0.10), transparent 60%),
+    radial-gradient(900px 600px at 5% 15%, rgba(27,87,102,0.07), transparent 55%),
+    var(--bg);
+  color:var(--petrol); font-family:var(--font-body); min-height:100vh; overflow-x:hidden;
+}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; transition-duration:.01ms !important;} }
+.wrap{max-width:1280px; margin:0 auto; padding:0 32px;}
+@media (max-width:640px){.wrap{padding:0 18px;}}
+.mono{font-family:var(--font-mono);}
+
+/* ---- reveal on scroll ---- */
+.reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease;}
+.reveal.in{opacity:1; transform:translateY(0);}
+
+/* ---- header ---- */
+header{position:sticky; top:0; z-index:50; background:rgba(245,248,247,0.85); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border);}
+.header-inner{display:flex; align-items:center; justify-content:space-between; height:74px; gap:20px;}
+.logo{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:18px; letter-spacing:0.2px;}
+.logo-mark{width:11px; height:11px; border-radius:3px; background:var(--mint); box-shadow:0 0 0 4px var(--mint-soft);}
+.header-actions{display:flex; align-items:center; gap:10px;}
+.btn{font-family:var(--font-body); font-weight:600; font-size:14px; padding:12px 22px; border-radius:11px; cursor:pointer; border:1px solid transparent; transition:.2s; display:inline-flex; align-items:center; gap:8px;}
+.btn-primary{background:var(--petrol); color:#fff;}
+.btn-primary:hover{background:#092832; transform:translateY(-1px);}
+.btn-mint{background:var(--mint); color:#04241c;}
+.btn-mint:hover{background:var(--mint-deep); transform:translateY(-1px);}
+.btn-ghost{background:var(--panel-solid); border-color:var(--border); color:var(--petrol);}
+.btn-ghost:hover{border-color:var(--mint); box-shadow:0 0 0 3px var(--mint-soft);}
+.btn-sm{padding:9px 16px; font-size:12.5px; border-radius:9px;}
+
+/* ---- departure board ---- */
+.board{
+  background:var(--petrol); color:#eafaf5; border-radius:16px; padding:16px 20px;
+  display:inline-flex; align-items:center; gap:14px; font-family:var(--font-mono);
+}
+.board .led{width:8px; height:8px; border-radius:50%; background:var(--mint); box-shadow:0 0 8px var(--mint); animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;} 50%{opacity:.3;}}
+.board-label{font-size:10.5px; letter-spacing:2px; color:#8fd9c4; text-transform:uppercase;}
+.board-value{font-size:15px; font-weight:600; letter-spacing:0.5px;}
+
+/* ---- destaques (carrossel) ---- */
+.featured{position:relative; height:88vh; min-height:600px; max-height:840px; overflow:hidden; background:var(--petrol);}
+@media (max-width:640px){.featured{height:78vh; min-height:480px;}}
+.featured-slide{position:absolute; inset:0; overflow:hidden; pointer-events:none; transform:translateX(100%);}
+.featured-slide.active{pointer-events:auto;}
+.featured-slide img, .featured-slide video{width:100%; height:100%; object-fit:cover; display:block;}
+.featured-slide.active img, .featured-slide.active video{animation:kenburns 7s ease-out forwards;}
+@keyframes kenburns{from{transform:scale(1.12);} to{transform:scale(1);}}
+.featured-slide::after{content:''; position:absolute; inset:0; background:linear-gradient(0deg, rgba(6,25,30,0.92) 0%, rgba(6,25,30,0.18) 48%, rgba(6,25,30,0.5) 100%);}
+.featured-topfade{position:absolute; top:0; left:0; right:0; height:140px; z-index:2; background:linear-gradient(180deg, rgba(6,25,30,0.65) 0%, transparent 100%); pointer-events:none;}
+.featured-brand{position:absolute; top:26px; left:32px; z-index:5; display:flex; align-items:center; gap:9px; font-family:var(--font-display); font-weight:700; font-size:16px; color:#fff; letter-spacing:0.2px;}
+.featured-brand .logo-mark{width:10px; height:10px; border-radius:3px; background:var(--mint); box-shadow:0 0 0 4px rgba(31,191,148,0.28);}
+.featured-live{position:absolute; top:26px; left:50%; transform:translateX(-50%); z-index:5; display:flex; align-items:center; gap:7px; font-family:var(--font-mono); font-size:10.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#eafaf5; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25); backdrop-filter:blur(8px); padding:7px 14px; border-radius:20px;}
+.featured-live .dotpulse{width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 8px var(--mint); animation:blink 1.6s infinite;}
+@media (max-width:760px){.featured-live{display:none;}}
+.featured-badge{position:absolute; top:26px; right:170px; z-index:3; font-family:var(--font-mono); font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; background:var(--mint); color:#04241c; padding:7px 14px; border-radius:20px;}
+@media (max-width:760px){.featured-badge{right:32px; top:74px;}}
+.featured-text{position:absolute; left:32px; right:32px; bottom:74px; z-index:3; color:#fff;}
+.featured-eyebrow{font-family:var(--font-mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--mint); margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.featured-text h3{font-family:var(--font-display); font-weight:800; font-size:clamp(30px,5.2vw,58px); line-height:1.04; letter-spacing:-0.5px; max-width:820px;}
+.featured-text p{font-size:15px; color:#cfe9e1; margin-top:12px; max-width:540px; line-height:1.6;}
+.featured-cta{margin-top:20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+.featured-cta .btn-mint{box-shadow:0 12px 30px rgba(31,191,148,0.35);}
+.featured-cta .fc-meta{font-family:var(--font-mono); font-size:12px; color:#9fe3cf; display:flex; align-items:center; gap:8px;}
+.featured-manage{position:absolute; top:22px; right:32px; z-index:5;}
+@media (max-width:760px){.featured-manage span.full{display:none;}}
+.featured-arrows{position:absolute; top:50%; transform:translateY(-50%); z-index:4; width:100%; display:flex; justify-content:space-between; padding:0 20px; pointer-events:none;}
+.featured-arrows button{pointer-events:auto; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); color:#fff; cursor:pointer; backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; transition:.2s;}
+.featured-arrows button:hover{background:rgba(255,255,255,0.28); transform:scale(1.06);}
+.featured-dots{position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:4; display:flex; gap:8px;}
+.featured-dots i{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.4); cursor:pointer; transition:.25s;}
+.featured-dots i.on{background:var(--mint); width:26px; border-radius:4px;}
+.featured-progress{position:absolute; top:0; left:0; height:3px; background:var(--mint); z-index:6; width:0%;}
+.featured-progress.run{transition:width linear;}
+.featured-scrollcue{position:absolute; bottom:24px; right:32px; z-index:4; display:flex; flex-direction:column; align-items:center; gap:6px; color:rgba(255,255,255,0.75); font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; animation:bob 2s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);}}
+@media (max-width:760px){.featured-scrollcue{display:none;}}
+
+.manage-panel{position:fixed; inset:0; z-index:120; background:rgba(6,25,30,0.55); backdrop-filter:blur(4px); display:none; align-items:flex-start; justify-content:center; padding:50px 18px; overflow-y:auto;}
+.manage-panel.open{display:flex;}
+.manage-box{width:100%; max-width:480px; background:#fff; border-radius:20px; padding:26px 26px 28px; box-shadow:0 30px 80px rgba(0,0,0,0.3);}
+.manage-box h3{font-family:var(--font-display); font-size:19px;}
+.manage-box p.hint{color:var(--gray); font-size:12.5px; margin-top:6px; line-height:1.6;}
+.manage-form{margin-top:18px; display:flex; flex-direction:column; gap:10px;}
+.manage-form label{font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--gray);}
+.manage-form input[type=text], .manage-form select{background:var(--gray-light); border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-family:var(--font-body); font-size:13.5px; color:var(--petrol); outline:none;}
+.manage-form input[type=text]:focus, .manage-form select:focus{border-color:var(--mint);}
+.file-drop{border:1.5px dashed var(--border); border-radius:12px; padding:18px; text-align:center; cursor:pointer; background:var(--gray-light); transition:.2s;}
+.file-drop:hover{border-color:var(--mint);}
+.file-drop span{display:block; font-size:12.5px; color:var(--gray); margin-top:4px;}
+.file-preview{margin-top:10px; border-radius:10px; overflow:hidden; max-height:140px; display:none;}
+.file-preview img, .file-preview video{width:100%; max-height:140px; object-fit:cover; display:block;}
+.manage-actions{display:flex; gap:10px; margin-top:14px;}
+.featured-list{margin-top:20px; border-top:1px solid var(--border); padding-top:14px;}
+.featured-list h4{font-family:var(--font-display); font-size:13.5px; margin-bottom:10px;}
+.fl-item{display:flex; align-items:center; gap:10px; padding:7px 0; font-size:12.5px;}
+.fl-item .fl-thumb{width:34px; height:34px; border-radius:7px; object-fit:cover; background:var(--gray-light); flex:0 0 auto;}
+.fl-item .fl-name{flex:1; color:var(--petrol);}
+.fl-item button{background:none; border:none; color:#c0392b; cursor:pointer; font-size:11.5px; font-family:var(--font-mono);}
+
+/* ---- hero ---- */
+.hero{padding:56px 0 40px;}
+.route-rail{display:flex; align-items:center; gap:10px; margin-bottom:26px; flex-wrap:wrap;}
+.route-step{display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:11.5px; color:var(--gray); text-transform:uppercase; letter-spacing:1px;}
+.route-step .num{width:22px; height:22px; border-radius:50%; background:var(--gray-light); color:var(--gray); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; transition:.3s;}
+.route-step.active .num{background:var(--mint); color:#04241c;}
+.route-step.active{color:var(--petrol);}
+.route-line{width:34px; height:1.5px; background:var(--border);}
+
+.hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:46px; align-items:center;}
+@media (max-width:920px){.hero-grid{grid-template-columns:1fr;}}
+.hero h1{font-family:var(--font-display); font-weight:800; font-size:clamp(32px,4.6vw,52px); line-height:1.06; letter-spacing:-0.5px;}
+.hero h1 .mint{color:var(--mint-deep);}
+.hero p.lead{margin-top:18px; font-size:16px; line-height:1.65; color:var(--gray); max-width:480px;}
+.hero-cta{margin-top:30px; display:flex; gap:12px; flex-wrap:wrap;}
+
+.hero-card{
+  background:var(--panel-solid); border:1px solid var(--border); border-radius:20px; padding:26px;
+  box-shadow:0 20px 60px rgba(14,58,68,0.08);
+}
+.hero-card .board{width:100%; justify-content:space-between;}
+.hero-card .board-city{font-family:var(--font-display); font-weight:700; font-size:22px; transition:.4s;}
+.progress-row{display:flex; justify-content:space-between; align-items:center; margin-top:18px;}
+.progress-label{font-size:12px; color:var(--gray); font-family:var(--font-mono);}
+.progress-track{height:7px; border-radius:5px; background:var(--gray-light); margin-top:8px; overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg, var(--mint), var(--petrol-2)); border-radius:5px; transition:width .5s ease;}
+.progress-status{font-size:11.5px; color:var(--gray); margin-top:8px; font-family:var(--font-mono);}
+
+/* ---- geolocation panel ---- */
+.geo-panel{
+  border-radius:20px; overflow:hidden; border:1px solid var(--border); background:var(--panel-solid);
+  display:grid; grid-template-columns:1fr 1fr; box-shadow:0 20px 60px rgba(14,58,68,0.06);
+}
+@media (max-width:800px){.geo-panel{grid-template-columns:1fr;}}
+.geo-info{padding:32px;}
+.geo-info h3{font-family:var(--font-display); font-size:22px; margin-bottom:10px;}
+.geo-info p{color:var(--gray); font-size:14px; line-height:1.65; max-width:380px;}
+.geo-stat-row{display:flex; gap:24px; margin-top:22px; flex-wrap:wrap;}
+.geo-stat b{display:block; font-family:var(--font-mono); font-size:19px; color:var(--petrol);}
+.geo-stat span{font-size:10.5px; color:var(--gray); text-transform:uppercase; letter-spacing:1px;}
+.geo-map{min-height:280px; position:relative; background:var(--gray-light);}
+.geo-map iframe{width:100%; height:100%; min-height:280px; border:0; display:block;}
+
+/* ---- lugares perto de mim ---- */
+.nearby-wrap{margin-top:36px;}
+.nearby-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+.nearby-head h3{font-family:var(--font-display); font-size:18px;}
+.nearby-head p{color:var(--gray); font-size:12.5px; margin-top:4px;}
+.nearby-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:14px;}
+.nearby-card{background:var(--panel-solid); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; transition:.2s; display:flex; flex-direction:column; gap:8px;}
+.nearby-card:hover{border-color:var(--mint); transform:translateY(-2px); box-shadow:0 10px 24px rgba(14,58,68,0.08);}
+.nearby-card img{width:100%; height:110px; object-fit:cover; border-radius:9px;}
+.nearby-card .nc-title{font-family:var(--font-display); font-weight:700; font-size:14px;}
+.nearby-card .nc-meta{display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--gray);}
+.nearby-card .nc-dist{color:var(--mint-deep); font-weight:600;}
+.nearby-empty{color:var(--gray); font-size:13px; font-family:var(--font-mono); padding:20px 0;}
+
+/* ---- como chegar (modal) ---- */
+.howto{margin-top:20px; padding:16px 18px; border-radius:14px; background:var(--gray-light);}
+.howto h4{font-family:var(--font-display); font-size:14px; margin-bottom:4px;}
+.howto p.howto-hint{color:var(--gray); font-size:12px; margin-bottom:12px;}
+.howto-opts{display:flex; gap:8px; flex-wrap:wrap;}
+.howto-opts a{font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:9px 14px; border-radius:9px; background:#fff; border:1px solid var(--border); color:var(--petrol); text-decoration:none; display:inline-flex; align-items:center; gap:6px; transition:.2s;}
+.howto-opts a:hover{border-color:var(--mint); box-shadow:0 0 0 3px var(--mint-soft);}
+.geo-placeholder{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--gray); text-align:center; padding:20px;}
+.geo-placeholder .pulse{width:14px; height:14px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 8px var(--mint-soft);}
+
+/* ---- filter bar ---- */
+.filterbar{position:sticky; top:74px; z-index:40; background:rgba(245,248,247,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:16px 0;}
+.filterbar-inner{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+.search-input-wrap{position:relative; flex:1 1 260px; min-width:200px;}
+.search-input-wrap input{width:100%; background:var(--panel-solid); border:1px solid var(--border); border-radius:11px; padding:11px 14px 11px 40px; color:var(--petrol); font-family:var(--font-body); font-size:14px; outline:none; transition:.2s;}
+.search-input-wrap input:focus{border-color:var(--mint); box-shadow:0 0 0 3px var(--mint-soft);}
+.search-icon{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--gray); pointer-events:none;}
+.chip-group{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{font-family:var(--font-mono); font-size:12px; padding:9px 14px; border-radius:9px; cursor:pointer; background:var(--panel-solid); border:1px solid var(--border); color:var(--gray); transition:.2s; user-select:none;}
+.chip:hover{border-color:var(--mint);}
+.chip.active{background:var(--petrol); color:#eafaf5; border-color:var(--petrol);}
+.select-wrap{position:relative;}
+.select-wrap select{appearance:none; -webkit-appearance:none; background:var(--panel-solid); border:1px solid var(--border); border-radius:9px; color:var(--petrol); font-family:var(--font-mono); font-size:12px; padding:10px 30px 10px 14px; cursor:pointer; outline:none;}
+.select-wrap::after{content:'▾'; position:absolute; right:11px; top:50%; transform:translateY(-50%); color:var(--gray); pointer-events:none; font-size:10px;}
+.results-count{font-family:var(--font-mono); font-size:11.5px; color:var(--gray); margin-top:12px; text-transform:uppercase; letter-spacing:0.5px;}
+
+/* ---- city selector ---- */
+.city-rail{display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px; scrollbar-width:none;}
+.city-rail::-webkit-scrollbar{display:none;}
+.city-card{
+  flex:0 0 auto; min-width:170px; background:var(--panel-solid); border:1px solid var(--border); border-radius:16px;
+  padding:16px 18px; cursor:pointer; transition:.2s;
+}
+.city-card:hover{border-color:var(--mint); transform:translateY(-2px);}
+.city-card.active{border-color:var(--petrol); background:var(--petrol); color:#eafaf5;}
+.city-card .cc-name{font-family:var(--font-display); font-weight:700; font-size:15.5px;}
+.city-card .cc-meta{font-family:var(--font-mono); font-size:10.5px; color:var(--gray); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px;}
+.city-card.active .cc-meta{color:#9fe3cf;}
+.city-card .cc-bar{height:4px; border-radius:3px; background:rgba(0,0,0,0.06); margin-top:10px; overflow:hidden;}
+.city-card.active .cc-bar{background:rgba(255,255,255,0.15);}
+.city-card .cc-bar-fill{height:100%; background:var(--mint);}
+
+/* ---- section ---- */
+.section{padding:52px 0;}
+.section-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:26px; gap:18px; flex-wrap:wrap;}
+.section-head h2{font-family:var(--font-display); font-weight:700; font-size:clamp(21px,3vw,28px);}
+.section-head p{color:var(--gray); font-size:13.5px; margin-top:4px; max-width:460px;}
+
+/* ---- cards ---- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:20px;}
+.card{border-radius:18px; overflow:hidden; cursor:pointer; border:1px solid var(--border); background:var(--panel-solid); transition:.25s;}
+.card:hover{transform:translateY(-4px); box-shadow:0 16px 40px rgba(14,58,68,0.12); border-color:var(--mint);}
+.card-media{position:relative; height:180px; overflow:hidden; background:var(--gray-light);}
+.card-media img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s;}
+.card:hover .card-media img{transform:scale(1.06);}
+.card-tag{position:absolute; top:12px; left:12px; font-family:var(--font-mono); font-size:10px; letter-spacing:0.5px; text-transform:uppercase; padding:5px 10px; border-radius:7px; background:rgba(14,58,68,0.85); color:#eafaf5;}
+.card-video-badge{position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:50%; background:rgba(14,58,68,0.85); display:flex; align-items:center; justify-content:center; color:#eafaf5;}
+.card-price{position:absolute; bottom:12px; right:12px; font-family:var(--font-mono); font-size:11px; background:#fff; padding:4px 9px; border-radius:7px; color:var(--petrol-2); font-weight:600;}
+.card-body{padding:16px;}
+.card-city{font-family:var(--font-mono); font-size:10px; color:var(--gray); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;}
+.card-title{font-family:var(--font-display); font-weight:700; font-size:16.5px; line-height:1.25;}
+.card-desc{font-size:13px; color:var(--gray); margin-top:8px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.card-footer{display:flex; align-items:center; justify-content:space-between; margin-top:14px;}
+.dots{display:flex; align-items:center; gap:3px;}
+.dots i{width:7px; height:7px; border-radius:50%; background:var(--gray-light); display:block;}
+.dots i.on{background:var(--mint);}
+.dots-num{font-family:var(--font-mono); font-size:12px; color:var(--gray); margin-left:5px;}
+
+.empty-state{text-align:center; padding:70px 20px; color:var(--gray); grid-column:1/-1;}
+.empty-state .glyph{font-family:var(--font-mono); font-size:12px; color:var(--gray); letter-spacing:2px; margin-bottom:10px;}
+.empty-state h3{font-family:var(--font-display); font-size:19px; margin-bottom:8px; color:var(--petrol);}
+
+/* ---- map section ---- */
+.map-card{border-radius:22px; overflow:hidden; border:1px solid var(--border); background:var(--panel-solid); position:relative; box-shadow:0 20px 60px rgba(14,58,68,0.08);}
+.map-stage{position:relative; height:420px;}
+.map-stage iframe{width:100%; height:100%; border:0; display:block; filter:saturate(0.9);}
+.map-lock{position:absolute; inset:0; backdrop-filter:blur(6px) saturate(0.6); background:rgba(245,248,247,0.55); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; gap:10px;}
+.map-lock .lock-icon{width:46px; height:46px; border-radius:50%; background:var(--petrol); color:#eafaf5; display:flex; align-items:center; justify-content:center; margin-bottom:6px;}
+.map-lock h4{font-family:var(--font-display); font-size:18px;}
+.map-lock p{color:var(--gray); font-size:13px; max-width:340px;}
+.map-badge{position:absolute; top:16px; left:16px; z-index:5; background:var(--mint); color:#04241c; font-family:var(--font-mono); font-size:11px; font-weight:700; padding:6px 12px; border-radius:8px;}
+
+/* ---- modal ---- */
+.modal-overlay{position:fixed; inset:0; z-index:100; background:rgba(14,58,68,0.5); backdrop-filter:blur(4px); display:none; align-items:flex-start; justify-content:center; padding:40px 18px; overflow-y:auto;}
+.modal-overlay.open{display:flex;}
+.modal{width:100%; max-width:860px; border-radius:22px; overflow:hidden; margin-bottom:40px; background:#fff; box-shadow:0 30px 90px rgba(0,0,0,0.25); animation:modal-in .3s ease;}
+@keyframes modal-in{from{opacity:0; transform:translateY(16px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);}}
+.modal-media{position:relative; height:320px; background:var(--gray-light);}
+.modal-media img, .modal-media video{width:100%; height:100%; object-fit:cover; display:block;}
+.modal-close{position:absolute; top:16px; right:16px; z-index:5; width:36px; height:36px; border-radius:50%; background:rgba(14,58,68,0.85); color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.gallery-dots{position:absolute; bottom:14px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:4;}
+.gallery-dots i{width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.55); cursor:pointer;}
+.gallery-dots i.on{background:var(--mint); width:16px; border-radius:3px;}
+.media-toggle{position:absolute; bottom:14px; right:14px; z-index:4;}
+.media-toggle button{font-family:var(--font-mono); font-size:10.5px; padding:6px 10px; border-radius:7px; cursor:pointer; background:rgba(14,58,68,0.85); border:none; color:#eafaf5;}
+.media-toggle button.on{background:var(--mint); color:#04241c;}
+.modal-body{padding:26px 28px 30px;}
+.modal-top{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;}
+.modal-title{font-family:var(--font-display); font-weight:800; font-size:24px;}
+.modal-meta{display:flex; gap:16px; margin-top:8px; flex-wrap:wrap;}
+.modal-meta .m-item{font-family:var(--font-mono); font-size:12px; color:var(--gray); display:flex; align-items:center; gap:5px;}
+.modal-desc{margin-top:16px; color:var(--gray); line-height:1.7; font-size:14.5px;}
+.divider{height:1px; background:var(--border); margin:24px 0;}
+.reviews-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.reviews-head h4{font-family:var(--font-display); font-size:15.5px;}
+.review{padding:13px 0; border-bottom:1px solid var(--border);}
+.review:last-child{border-bottom:none;}
+.review-top{display:flex; justify-content:space-between; align-items:center;}
+.review-name{font-weight:600; font-size:13.5px;}
+.review-date{font-family:var(--font-mono); font-size:10.5px; color:var(--gray);}
+.review-comment{margin-top:6px; font-size:13.5px; color:var(--gray); line-height:1.6;}
+.review-form{margin-top:16px; padding:18px; border-radius:14px; background:var(--gray-light);}
+.review-form h4{font-family:var(--font-display); font-size:14px; margin-bottom:12px;}
+.rf-row{display:flex; gap:10px; flex-wrap:wrap;}
+.rf-row input, .rf-row textarea{flex:1 1 200px; background:#fff; border:1px solid var(--border); border-radius:9px; padding:10px 12px; color:var(--petrol); font-family:var(--font-body); font-size:13.5px; outline:none; resize:vertical;}
+.rf-row input:focus, .rf-row textarea:focus{border-color:var(--mint);}
+.star-pick{display:flex; gap:4px; align-items:center; margin:12px 0;}
+.star-pick button{background:none; border:none; cursor:pointer; color:#c8d2d2; font-size:19px; padding:2px;}
+.star-pick button.on{color:var(--mint-deep);}
+
+footer{border-top:1px solid var(--border); padding:40px 0 32px; margin-top:50px;}
+.footer-grid{display:flex; justify-content:space-between; gap:26px; flex-wrap:wrap;}
+.footer-note{font-family:var(--font-mono); font-size:11px; color:var(--gray); max-width:440px; line-height:1.7;}
+
+.toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); z-index:200; background:var(--petrol); color:#eafaf5; font-family:var(--font-mono); font-size:12.5px; padding:12px 20px; border-radius:11px; opacity:0; pointer-events:none; transition:.3s;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+@media (max-width:640px){.header-inner{height:64px;} .modal-media{height:220px;}}
+</style>
+</head>
+<body>
+
+<section class="featured" id="featured">
+  <div class="featured-progress" id="featuredProgress"></div>
+  <div id="featuredSlides"></div>
+  <div class="featured-topfade"></div>
+  <div class="featured-brand"><span class="logo-mark"></span>Próxima Parada</div>
+  <div class="featured-live"><span class="dotpulse"></span>em destaque agora</div>
+  <button class="btn btn-mint btn-sm featured-manage" id="openManage">+ <span class="full">Gerenciar destaques</span></button>
+  <div class="featured-arrows">
+    <button id="featPrev" aria-label="Anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <button id="featNext" aria-label="Próximo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+  <div class="featured-dots" id="featuredDots"></div>
+  <div class="featured-scrollcue" id="featScrollCue">
+    <span>explorar</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</section>
+
+<header>
+  <div class="wrap header-inner">
+    <div class="logo"><span class="logo-mark"></span>Próxima Parada</div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" id="mapJump">Ver mapa</button>
+      <button class="btn btn-mint btn-sm" id="geoBtnHeader">Minha localização</button>
+    </div>
+  </div>
+</header>
+
+<div class="manage-panel" id="managePanel">
+  <div class="manage-box">
+    <h3>Gerenciar destaques</h3>
+    <p class="hint">Suba uma foto ou vídeo, escolha a categoria e adicione um título. Fica visível só nesta sessão — recarregar a página apaga (não há servidor por trás ainda).</p>
+    <div class="manage-form">
+      <label>Arquivo (imagem ou vídeo)</label>
+      <div class="file-drop" id="fileDrop">
+        <div>Clique para escolher um arquivo</div>
+        <span>JPG, PNG, MP4 ou WEBM</span>
+        <input type="file" id="fileInput" accept="image/*,video/*" style="display:none;">
+      </div>
+      <div class="file-preview" id="filePreview"></div>
+      <label>Categoria</label>
+      <select id="manageCat">
+        <option value="restaurante">Restaurante em destaque</option>
+        <option value="hotel">Hotel em destaque</option>
+        <option value="ponto-turistico">Ponto turístico em destaque</option>
+        <option value="passeio">Passeio em destaque</option>
+      </select>
+      <label>Título</label>
+      <input type="text" id="manageTitle" placeholder="Ex: Chalé das Montanhas — Gramado">
+      <label>Descrição curta</label>
+      <input type="text" id="manageDesc" placeholder="Uma linha sobre o destaque">
+      <div class="manage-actions">
+        <button class="btn btn-mint btn-sm" id="manageSubmit">Adicionar aos destaques</button>
+        <button class="btn btn-ghost btn-sm" id="manageClose">Fechar</button>
+      </div>
+    </div>
+    <div class="featured-list" id="featuredList">
+      <h4>Destaques atuais</h4>
+      <div id="featuredListItems"></div>
+    </div>
+  </div>
+</div>
+
+<section class="hero wrap">
+  <div class="route-rail reveal" id="routeRail">
+    <div class="route-step active" data-step="1"><span class="num">1</span>Cidade</div>
+    <div class="route-line"></div>
+    <div class="route-step" data-step="2"><span class="num">2</span>Filtros</div>
+    <div class="route-line"></div>
+    <div class="route-step" data-step="3"><span class="num">3</span>Resultados</div>
+  </div>
+
+  <div class="hero-grid">
+    <div class="reveal">
+      <h1>O mapa se completa<br><span class="mint">a cada parada.</span></h1>
+      <p class="lead">Escolha a cidade, filtre por restaurante, hotel, passeio ou ponto turístico — e veja os resultados mudarem na hora. O mapa é liberado conforme cada cidade ganha conteúdo real.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" id="exploreBtn">Explorar cidades</button>
+        <button class="btn btn-ghost" id="geoBtnHero">Usar minha localização</button>
+      </div>
+    </div>
+
+    <div class="hero-card reveal">
+      <div class="board">
+        <div>
+          <div class="board-label">próxima parada</div>
+          <div class="board-value board-city" id="boardCity">São Paulo</div>
+        </div>
+        <div class="led"></div>
+      </div>
+      <div class="progress-row">
+        <span class="progress-label">mapa liberado</span>
+        <span class="progress-label mono" id="progressPct">100%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:100%;"></div></div>
+      <div class="progress-status" id="progressStatus">4 de 4 categorias cadastradas nesta cidade</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="geoSection">
+  <div class="section-head reveal">
+    <div>
+      <h2>Sua localização, em tempo real</h2>
+      <p>Com sua permissão, mostramos onde você está agora — sem armazenar nada.</p>
+    </div>
+  </div>
+  <div class="geo-panel reveal">
+    <div class="geo-info">
+      <h3>Onde você está</h3>
+      <p>Clique em "ativar localização" e o navegador vai pedir sua permissão. Nada é salvo — a posição só existe enquanto esta página estiver aberta.</p>
+      <div class="geo-stat-row">
+        <div class="geo-stat"><b id="geoLat">—</b><span>latitude</span></div>
+        <div class="geo-stat"><b id="geoLon">—</b><span>longitude</span></div>
+        <div class="geo-stat"><b id="geoAcc">—</b><span>precisão (m)</span></div>
+        <div class="geo-stat"><b id="geoNearest">—</b><span>cidade mais próxima</span></div>
+      </div>
+      <div style="margin-top:22px;">
+        <button class="btn btn-mint" id="geoBtnPanel">Ativar localização</button>
+      </div>
+    </div>
+    <div class="geo-map" id="geoMap">
+      <div class="geo-placeholder" id="geoPlaceholder">
+        <div class="pulse"></div>
+        <div>aguardando permissão de localização</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nearby-wrap reveal">
+    <div class="nearby-head">
+      <div>
+        <h3>Lugares em destaque perto de mim</h3>
+        <p>Ative sua localização acima para ver os locais mais próximos de onde você está agora.</p>
+      </div>
+    </div>
+    <div class="nearby-grid" id="nearbyGrid">
+      <div class="nearby-empty">ative a localização para ver os destaques mais próximos</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="citySection">
+  <div class="section-head reveal">
+    <div>
+      <h2>Escolha a cidade</h2>
+      <p>Cada cidade tem seu próprio progresso de cadastro — quanto mais conteúdo, mais o mapa se abre.</p>
+    </div>
+  </div>
+  <div class="city-rail" id="cityRail"></div>
+</section>
+
+<div class="filterbar">
+  <div class="wrap">
+    <div class="filterbar-inner">
+      <div class="search-input-wrap">
+        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" id="searchInput" placeholder="Buscar por nome ou descrição...">
+      </div>
+      <div class="chip-group" id="categoryChips"></div>
+      <div class="select-wrap"><select id="ratingFilter">
+        <option value="0">qualquer nota</option>
+        <option value="3">3+ estrelas</option>
+        <option value="4">4+ estrelas</option>
+        <option value="4.5">4.5+ estrelas</option>
+      </select></div>
+      <div class="select-wrap"><select id="priceFilter">
+        <option value="0">qualquer faixa</option>
+        <option value="1">$</option>
+        <option value="2">$$</option>
+        <option value="3">$$$</option>
+      </select></div>
+      <div class="select-wrap"><select id="sortFilter">
+        <option value="relevance">relevância</option>
+        <option value="rating">maior nota</option>
+        <option value="price-asc">preço: menor</option>
+        <option value="price-desc">preço: maior</option>
+      </select></div>
+    </div>
+    <div class="results-count" id="resultsCount"></div>
+  </div>
+</div>
+
+<section class="section wrap" id="resultsSection">
+  <div class="section-head reveal">
+    <div>
+      <h2 id="resultsTitle">Resultados</h2>
+      <p>Fotos, vídeos, descrição completa e avaliações reais de quem já foi.</p>
+    </div>
+  </div>
+  <div class="grid" id="cardsGrid"></div>
+</section>
+
+<section class="section wrap" id="mapSection">
+  <div class="section-head reveal">
+    <div>
+      <h2>Mapa da cidade</h2>
+      <p>Mapa real, centrado na cidade selecionada. Conforme novos pontos forem cadastrados, o mapa se expande.</p>
+    </div>
+  </div>
+  <div class="map-card reveal">
+    <div class="map-stage" id="mapStage">
+      <div class="map-badge" id="mapBadge">mapa liberado</div>
+      <a class="btn btn-ghost btn-sm" id="gmapsLink" href="#" target="_blank" rel="noopener" style="position:absolute; top:16px; right:16px; z-index:5; background:#fff;">Abrir no Google Maps</a>
+      <iframe id="mapIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map-lock" id="mapLock" style="display:none;">
+        <div class="lock-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        </div>
+        <h4>Mapa em expansão</h4>
+        <p id="lockMsg">Esta cidade ainda não tem todas as categorias cadastradas. O mapa completo libera automaticamente assim que restaurantes, hotéis, passeios e pontos turísticos estiverem no ar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div class="logo"><span class="logo-mark"></span>Próxima Parada</div>
+    <p class="footer-note">Protótipo de interface. Mapa via OpenStreetMap (sem chave de API). Fotos e vídeos são placeholders; nomes de estabelecimentos são fictícios. Avaliações enviadas nesta sessão não são salvas permanentemente. Este arquivo roda localmente — não está publicado em proximaparada.com.</p>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay"><div class="modal" id="modalContent"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DATA ============ */
+const CITIES = [
+  {id:'sao-paulo', name:'São Paulo', lat:-23.5505, lon:-46.6333},
+  {id:'rio-de-janeiro', name:'Rio de Janeiro', lat:-22.9068, lon:-43.1729},
+  {id:'florianopolis', name:'Florianópolis', lat:-27.5954, lon:-48.5480},
+  {id:'gramado', name:'Gramado', lat:-29.3747, lon:-50.8763},
+  {id:'barueri', name:'Barueri', lat:-23.4979328, lon:-46.874624, gmaps:'https://www.google.com/maps/@-23.4979328,-46.874624,14z?entry=ttu&g_ep=EgoyMDI2MDYyOC4wIKXMDSoASAFQAw%3D%3D'},
+];
+const CATEGORIES = [
+  {id:'restaurante', label:'Restaurantes'},
+  {id:'ponto-turistico', label:'Pontos turísticos'},
+  {id:'passeio', label:'Passeios'},
+  {id:'hotel', label:'Hotéis'},
+  {id:'loja', label:'Lojas'},
+];
+const img = seed => `https://picsum.photos/seed/${seed}/800/560`;
+const VIDEOS = [
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/mountain.mp4',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4',
+];
+const mk = list => list.map(r=>({...r}));
+
+const SPOTS = [
+  // São Paulo — completa
+  {id:'sp-1', city:'sao-paulo', cat:'restaurante', name:'Varanda Paulista', desc:'Cozinha autoral contemporânea com menu degustação e carta de vinhos nacionais, num salão aberto no Jardins.', price:3, rating:4.6, gallery:[img('pp-sp1-a'),img('pp-sp1-b'),img('pp-sp1-c')], video:VIDEOS[0],
+    reviews: mk([{name:'Camila F.', rating:5, date:'20 jun 2026', comment:'Menu degustação impecável, harmonização bem pensada. Reserve com antecedência, casa pequena.'},{name:'Rafael S.', rating:4, date:'02 jun 2026', comment:'Ótimo para ocasião especial, preço alto mas justificado.'}])},
+  {id:'sp-2', city:'sao-paulo', cat:'ponto-turistico', name:'Mirante do Vale', desc:'Terraço a 41 andares com vista 360° da cidade, ideal para pôr do sol e fotos panorâmicas.', price:1, rating:4.7, gallery:[img('pp-sp2-a'),img('pp-sp2-b')],
+    reviews: mk([{name:'Bianca L.', rating:5, date:'15 jun 2026', comment:'Vista de tirar o fôlego, principalmente no fim da tarde. Fila curta durante a semana.'}])},
+  {id:'sp-3', city:'sao-paulo', cat:'passeio', name:'Rota de Arte Urbana', desc:'Caminhada guiada de três horas pelos murais e grafites mais marcantes da região central.', price:2, rating:4.4, gallery:[img('pp-sp3-a'),img('pp-sp3-b'),img('pp-sp3-c')],
+    reviews: mk([{name:'Diego M.', rating:4, date:'28 mai 2026', comment:'Guia contou a história de cada artista, achei muito rico. Leve água, o trajeto é longo.'}])},
+  {id:'sp-4', city:'sao-paulo', cat:'hotel', name:'Hotel Petrônio', desc:'Boutique hotel com 40 quartos, rooftop com piscina e café da manhã incluso, a dez minutos do centro.', price:3, rating:4.5, gallery:[img('pp-sp4-a'),img('pp-sp4-b')],
+    reviews: mk([{name:'Larissa T.', rating:5, date:'10 jun 2026', comment:'Quarto silencioso, café da manhã excelente. Rooftop é ótimo para trabalhar de dia.'}])},
+  {id:'sp-5', city:'sao-paulo', cat:'loja', name:'Ateliê Jardins', desc:'Loja de design autoral com peças de cerâmica, têxteis e objetos de decoração feitos por artesãos locais.', price:2, rating:4.6, gallery:[img('pp-sp5-a'),img('pp-sp5-b')],
+    reviews: mk([{name:'Vinícius A.', rating:5, date:'21 jun 2026', comment:'Peças únicas, atendimento atencioso e sem pressão de compra.'}])},
+
+  // Rio de Janeiro — completa
+  {id:'rj-1', city:'rio-de-janeiro', cat:'restaurante', name:'Beira-Mar Botequim', desc:'Boteco de praia com peixe grelhado, caipirinha de fruta e mesas de frente para o mar.', price:2, rating:4.5, gallery:[img('pp-rj1-a'),img('pp-rj1-b'),img('pp-rj1-c')], video:VIDEOS[2],
+    reviews: mk([{name:'Otávio R.', rating:5, date:'22 jun 2026', comment:'Peixe fresquíssimo, ambiente animado sem ser barulhento demais.'}])},
+  {id:'rj-2', city:'rio-de-janeiro', cat:'ponto-turistico', name:'Trilha da Pedra Alta', desc:'Trilha de dificuldade moderada com vista para a orla e a floresta, cerca de duas horas de subida.', price:0, rating:4.8, gallery:[img('pp-rj2-a'),img('pp-rj2-b')],
+    reviews: mk([{name:'Juliana D.', rating:5, date:'18 jun 2026', comment:'Vista espetacular no topo. Vá cedo para evitar calor e fila no início da trilha.'}])},
+  {id:'rj-3', city:'rio-de-janeiro', cat:'passeio', name:'Volta de Barco pela Baía', desc:'Passeio de escuna de meio dia contornando ilhas próximas, com parada para mergulho livre.', price:3, rating:4.3, gallery:[img('pp-rj3-a'),img('pp-rj3-b'),img('pp-rj3-c')],
+    reviews: mk([{name:'Fernando T.', rating:4, date:'05 jun 2026', comment:'Roteiro completo, mar calmo no nosso dia. Leve protetor biodegradável.'}])},
+  {id:'rj-4', city:'rio-de-janeiro', cat:'hotel', name:'Pousada Vista Verde', desc:'Pousada de charme entre a mata e a praia, dez suítes e varanda comum com vista para o mar.', price:2, rating:4.6, gallery:[img('pp-rj4-a'),img('pp-rj4-b')],
+    reviews: mk([{name:'Amanda V.', rating:5, date:'12 jun 2026', comment:'Localização perfeita, atendimento familiar e caloroso.'}])},
+  {id:'rj-5', city:'rio-de-janeiro', cat:'loja', name:'Feira do Biquíni', desc:'Loja de moda praia autoral com peças exclusivas de estilistas cariocas, a poucos passos da orla.', price:2, rating:4.4, gallery:[img('pp-rj5-a'),img('pp-rj5-b')],
+    reviews: mk([{name:'Priscila M.', rating:4, date:'26 jun 2026', comment:'Roupas de ótima qualidade, preço um pouco salgado mas vale.'}])},
+
+  // Florianópolis — completa
+  {id:'fl-1', city:'florianopolis', cat:'restaurante', name:'Ostraria da Ilha', desc:'Ostras frescas da própria criação, servidas com molhos autorais, à beira da lagoa.', price:2, rating:4.7, gallery:[img('pp-fl1-a'),img('pp-fl1-b'),img('pp-fl1-c')],
+    reviews: mk([{name:'Henrique C.', rating:5, date:'19 jun 2026', comment:'Ostras fresquíssimas, molho de maracujá é surpreendente.'}])},
+  {id:'fl-2', city:'florianopolis', cat:'ponto-turistico', name:'Farol da Ponta Sul', desc:'Farol histórico do século 19 com trilha de acesso fácil e vista para dunas e costão rochoso.', price:0, rating:4.6, gallery:[img('pp-fl2-a'),img('pp-fl2-b')],
+    reviews: mk([{name:'Sofia G.', rating:5, date:'14 jun 2026', comment:'Lugar tranquilo, ótimo para fotos ao entardecer.'}])},
+  {id:'fl-3', city:'florianopolis', cat:'passeio', name:'Surf para Iniciantes', desc:'Aula de duas horas com instrutor certificado, prancha e roupa de neoprene inclusas.', price:2, rating:4.5, gallery:[img('pp-fl3-a'),img('pp-fl3-b'),img('pp-fl3-c')], video:VIDEOS[1],
+    reviews: mk([{name:'Thiago L.', rating:4, date:'01 jun 2026', comment:'Instrutor muito paciente, consegui ficar em pé na segunda tentativa.'}])},
+  {id:'fl-4', city:'florianopolis', cat:'hotel', name:'Resort Costa Azul', desc:'Resort à beira-mar com piscina de borda infinita, spa e três restaurantes internos.', price:3, rating:4.4, gallery:[img('pp-fl4-a'),img('pp-fl4-b')],
+    reviews: mk([{name:'Nathalia B.', rating:4, date:'25 mai 2026', comment:'Estrutura completa, um pouco distante do centro. Vale para quem quer sossego.'}])},
+  {id:'fl-5', city:'florianopolis', cat:'loja', name:'Casa da Renda', desc:'Loja de artesanato local com rendas de bilro, bordados e peças típicas da ilha.', price:1, rating:4.5, gallery:[img('pp-fl5-a'),img('pp-fl5-b')],
+    reviews: mk([{name:'Renata C.', rating:5, date:'17 jun 2026', comment:'Trabalho manual lindo, ótimo para levar uma lembrança de verdade.'}])},
+
+  // Gramado — parcial (sem passeio nem hotel cadastrados ainda)
+  {id:'gr-1', city:'gramado', cat:'restaurante', name:'Chalé das Montanhas', desc:'Fondue de queijo e chocolate em ambiente aconchegante, com lareira e vinhos da serra gaúcha.', price:3, rating:4.7, gallery:[img('pp-gr1-a'),img('pp-gr1-b'),img('pp-gr1-c')], video:VIDEOS[0],
+    reviews: mk([{name:'Gustavo P.', rating:5, date:'24 jun 2026', comment:'Fondue de chocolate com frutas é imperdível, clima perfeito no frio.'}])},
+  {id:'gr-2', city:'gramado', cat:'ponto-turistico', name:'Vale Encantado', desc:'Mirante com vista para o vale e cascata, acesso por trilha curta e bem sinalizada.', price:1, rating:4.8, gallery:[img('pp-gr2-a'),img('pp-gr2-b')],
+    reviews: mk([{name:'Isabela R.', rating:5, date:'16 jun 2026', comment:'Paisagem linda em qualquer época do ano, especialmente no outono.'}])},
+  {id:'gr-3', city:'gramado', cat:'loja', name:'Chocolataria da Serra', desc:'Loja de chocolates artesanais e geleias da região, com degustação gratuita na entrada.', price:2, rating:4.7, gallery:[img('pp-gr3-a'),img('pp-gr3-b')],
+    reviews: mk([{name:'Marcos T.', rating:5, date:'23 jun 2026', comment:'Chocolate com recheio de vinho é imperdível, comprei vários para presentear.'}])},
+];
+
+/* dá a cada spot uma coordenada própria (aproximada, perto do centro da cidade),
+   necessário para calcular distância real e montar a rota no Google Maps */
+function hashStr(str){ let h=0; for(let i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return h; }
+SPOTS.forEach(s=>{
+  const city = CITIES.find(c=>c.id===s.city);
+  const h = hashStr(s.id);
+  const dLat = ((h % 1000)/1000 - 0.5) * 0.045;
+  const dLon = ((Math.floor(h/1000) % 1000)/1000 - 0.5) * 0.045;
+  s.lat = city.lat + dLat;
+  s.lon = city.lon + dLon;
+});
+
+/* ============ FEATURED (destaques em carrossel) ============ */
+// curadoria automática: um representante de cada categoria, priorizando quem tem vídeo,
+// pra passar por restaurantes, hotéis, passeios e pontos turísticos logo de cara.
+const FEATURED_SEED_IDS = ['sp-1','rj-2','fl-4','fl-3','gr-1','rj-4'];
+let FEATURED = FEATURED_SEED_IDS.map(id=>{
+  const s = SPOTS.find(x=>x.id===id);
+  const city = CITIES.find(c=>c.id===s.city);
+  return {
+    kind:'spot', spotId:s.id,
+    media: s.video || s.gallery[0], isVideo: !!s.video,
+    poster: s.gallery[0],
+    title: s.name, desc: s.desc, cat: s.cat, cityName: city.name,
+  };
+});
+
+let featIdx = 0, featTimer = null, featDuration = 5800;
+
+function catFeaturedLabel(id){
+  const map = {restaurante:'Restaurante em destaque', hotel:'Hotel em destaque', 'ponto-turistico':'Ponto turístico em destaque', passeio:'Passeio em destaque'};
+  return map[id] || 'Em destaque';
+}
+
+function renderFeaturedSlides(){
+  const wrap = document.getElementById('featuredSlides');
+  wrap.innerHTML = FEATURED.map((f,i)=>`
+    <div class="featured-slide ${i===featIdx?'active':''}" data-i="${i}" style="transform:translateX(${i===featIdx?'0':'100%'}); z-index:${i===featIdx?2:1};">
+      ${f.isVideo
+        ? `<video src="${f.media}" ${i===featIdx?'autoplay':''} muted loop playsinline poster="${f.poster||''}"></video>`
+        : `<img src="${f.media}" alt="${f.title}">`}
+    </div>
+  `).join('');
+  const dots = document.getElementById('featuredDots');
+  dots.innerHTML = FEATURED.map((_,i)=>`<i class="${i===featIdx?'on':''}" data-i="${i}"></i>`).join('');
+  dots.querySelectorAll('i').forEach(d=> d.addEventListener('click', ()=> goFeatured(parseInt(d.dataset.i))));
+  updateFeaturedText();
+  startFeaturedProgress();
+}
+
+function updateFeaturedText(){
+  const f = FEATURED[featIdx];
+  if(!f) return;
+  let badgeHtml = '', ctaHtml = '';
+  const wrap = document.getElementById('featured');
+  let textEl = wrap.querySelector('.featured-text');
+  if(!textEl){
+    textEl = document.createElement('div');
+    textEl.className = 'featured-text';
+    wrap.appendChild(textEl);
+  }
+  const eyebrow = f.isVideo ? '▶ vídeo em destaque' : 'destaque visual';
+  textEl.innerHTML = `
+    <div class="featured-eyebrow">${eyebrow} · ${f.cityName}</div>
+    <h3>${f.title}</h3>
+    <p>${f.desc}</p>
+    <div class="featured-cta">
+      <button class="btn btn-mint btn-sm" id="featCtaBtn">Ver detalhes</button>
+      <span class="fc-meta">${catFeaturedLabel(f.cat)}</span>
+    </div>
+  `;
+  const ctaBtn = document.getElementById('featCtaBtn');
+  ctaBtn.addEventListener('click', ()=>{
+    if(f.kind==='spot'){
+      const s = SPOTS.find(x=>x.id===f.spotId);
+      selectCity(s.city);
+      openModal(s.id);
+    } else {
+      showToast('destaque enviado nesta sessão — sem página de detalhes própria ainda');
+    }
+  });
+}
+function catLabelShort(id){
+  const map = {restaurante:'Restaurante', hotel:'Hotel', 'ponto-turistico':'Ponto turístico', passeio:'Passeio'};
+  return map[id] || id;
+}
+
+const FEAT_TRANS = 'transform .9s cubic-bezier(.65,.05,.36,1)';
+function goFeatured(i){
+  const newIdx = ((i % FEATURED.length) + FEATURED.length) % FEATURED.length;
+  if(newIdx === featIdx){ startFeaturedProgress(); return; }
+  const slides = document.querySelectorAll('#featuredSlides .featured-slide');
+  const oldEl = slides[featIdx];
+  const newEl = slides[newIdx];
+  if(!oldEl || !newEl) return;
+
+  // qualquer outro slide (não o atual nem o próximo) fica estacionado, sem transição, fora da tela à direita
+  slides.forEach((el,idx)=>{
+    if(idx!==featIdx && idx!==newIdx){
+      el.style.transition = 'none';
+      el.style.transform = 'translateX(100%)';
+      el.style.zIndex = 1;
+      el.classList.remove('active');
+      const v = el.querySelector('video'); if(v) v.pause();
+    }
+  });
+
+  // o slide que vai entrar começa posicionado fora da tela à ESQUERDA, sem transição (instantâneo)
+  newEl.style.transition = 'none';
+  newEl.style.transform = 'translateX(-100%)';
+  newEl.style.zIndex = 2;
+  oldEl.style.zIndex = 1;
+  newEl.classList.add('active');
+  void newEl.offsetWidth; // força o navegador a aplicar a posição antes de animar
+
+  const newVideo = newEl.querySelector('video');
+  if(newVideo){ newVideo.currentTime = 0; newVideo.play().catch(()=>{}); }
+
+  // no próximo frame, anima: o novo desliza da esquerda pro centro, o antigo desliza do centro pra direita
+  requestAnimationFrame(()=>{
+    newEl.style.transition = FEAT_TRANS;
+    oldEl.style.transition = FEAT_TRANS;
+    newEl.style.transform = 'translateX(0)';
+    oldEl.style.transform = 'translateX(100%)';
+  });
+
+  setTimeout(()=>{
+    oldEl.classList.remove('active');
+    const oldVideo = oldEl.querySelector('video');
+    if(oldVideo) oldVideo.pause();
+  }, 920);
+
+  featIdx = newIdx;
+  document.querySelectorAll('#featuredDots i').forEach((d,idx)=> d.classList.toggle('on', idx===featIdx));
+  updateFeaturedText();
+  startFeaturedProgress();
+}
+function nextFeatured(){ goFeatured(featIdx+1); }
+function prevFeatured(){ goFeatured(featIdx-1); }
+
+function startFeaturedProgress(){
+  clearTimeout(featTimer);
+  const bar = document.getElementById('featuredProgress');
+  bar.classList.remove('run'); bar.style.width='0%';
+  void bar.offsetWidth; // reflow pra reiniciar a transição
+  bar.classList.add('run');
+  bar.style.transitionDuration = featDuration+'ms';
+  requestAnimationFrame(()=> bar.style.width='100%');
+  featTimer = setTimeout(nextFeatured, featDuration);
+}
+function pauseFeatured(){ clearTimeout(featTimer); document.getElementById('featuredProgress').classList.remove('run'); }
+
+document.getElementById('featPrev').addEventListener('click', prevFeatured);
+document.getElementById('featNext').addEventListener('click', nextFeatured);
+document.getElementById('featured').addEventListener('mouseenter', pauseFeatured);
+document.getElementById('featured').addEventListener('mouseleave', startFeaturedProgress);
+document.getElementById('featScrollCue').addEventListener('click', ()=> document.getElementById('geoSection').scrollIntoView({behavior:'smooth'}));
+
+/* ---- gerenciar destaques (upload de foto/vídeo nesta sessão) ---- */
+let pendingFile = null, pendingIsVideo = false;
+const managePanel = document.getElementById('managePanel');
+document.getElementById('openManage').addEventListener('click', ()=>{
+  managePanel.classList.add('open');
+  renderFeaturedManageList();
+});
+document.getElementById('manageClose').addEventListener('click', ()=> managePanel.classList.remove('open'));
+managePanel.addEventListener('click', e=>{ if(e.target===managePanel) managePanel.classList.remove('open'); });
+
+document.getElementById('fileDrop').addEventListener('click', ()=> document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  pendingIsVideo = file.type.startsWith('video');
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    pendingFile = ev.target.result;
+    const prev = document.getElementById('filePreview');
+    prev.style.display = 'block';
+    prev.innerHTML = pendingIsVideo
+      ? `<video src="${pendingFile}" muted autoplay loop playsinline></video>`
+      : `<img src="${pendingFile}" alt="preview">`;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('manageSubmit').addEventListener('click', ()=>{
+  const cat = document.getElementById('manageCat').value;
+  const title = document.getElementById('manageTitle').value.trim();
+  const desc = document.getElementById('manageDesc').value.trim();
+  if(!pendingFile){ showToast('escolha uma foto ou vídeo primeiro'); return; }
+  if(!title){ showToast('dê um título ao destaque'); return; }
+  FEATURED.unshift({
+    kind:'custom', media: pendingFile, isVideo: pendingIsVideo, poster:'',
+    title, desc: desc || 'Destaque adicionado nesta sessão.', cat, cityName:'destaque enviado',
+  });
+  featIdx = 0;
+  renderFeaturedSlides();
+  renderFeaturedManageList();
+  document.getElementById('manageTitle').value = '';
+  document.getElementById('manageDesc').value = '';
+  document.getElementById('filePreview').style.display = 'none';
+  document.getElementById('filePreview').innerHTML = '';
+  document.getElementById('fileInput').value = '';
+  pendingFile = null;
+  showToast('destaque adicionado ao topo do carrossel ✓');
+});
+
+function renderFeaturedManageList(){
+  const list = document.getElementById('featuredListItems');
+  if(!FEATURED.length){ list.innerHTML = `<div style="font-size:12px; color:var(--gray);">nenhum destaque no momento</div>`; return; }
+  list.innerHTML = FEATURED.map((f,i)=>`
+    <div class="fl-item">
+      ${f.isVideo
+        ? `<video class="fl-thumb" src="${f.media}" muted></video>`
+        : `<img class="fl-thumb" src="${f.media}" alt="">`}
+      <div class="fl-name">${f.title} <span style="color:var(--gray); font-family:var(--font-mono); font-size:10.5px;">· ${catLabelShort(f.cat)}</span></div>
+      <button data-i="${i}">remover</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=>{
+    const i = parseInt(b.dataset.i);
+    FEATURED.splice(i,1);
+    if(featIdx >= FEATURED.length) featIdx = 0;
+    renderFeaturedSlides();
+    renderFeaturedManageList();
+    showToast('destaque removido');
+  }));
+}
+
+renderFeaturedSlides();
+renderFeaturedManageList();
+
+/* ============ STATE ============ */
+let state = {city: CITIES[0].id, search:'', cats:new Set(), minRating:0, price:0, sort:'relevance'};
+
+/* ============ helpers ============ */
+function cityProgress(cityId){
+  const spots = SPOTS.filter(s=>s.city===cityId);
+  const catsPresent = new Set(spots.map(s=>s.cat));
+  return {pct: Math.round((catsPresent.size/CATEGORIES.length)*100), count: catsPresent.size, total: CATEGORIES.length};
+}
+function osmEmbedUrl(lat, lon, delta){
+  const left=lon-delta, right=lon+delta, top=lat+delta, bottom=lat-delta;
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${left}%2C${bottom}%2C${right}%2C${top}&layer=mapnik&marker=${lat}%2C${lon}`;
+}
+function gmapsDirUrl(spot, mode){
+  const dest = `${spot.lat},${spot.lon}`;
+  let url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${mode}`;
+  if(userGeo) url += `&origin=${userGeo.lat},${userGeo.lon}`;
+  return url;
+}
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function catLabel(id){ return CATEGORIES.find(c=>c.id===id)?.label.replace(/s$/,'') || id; }
+function priceLabel(p){ return p===0 ? 'grátis' : '$'.repeat(p); }
+function dotsHTML(rating){
+  const filled = Math.round(rating);
+  let d=''; for(let i=1;i<=5;i++) d+= `<i class="${i<=filled?'on':''}"></i>`;
+  return `<div class="dots">${d}<span class="dots-num">${rating.toFixed(1)}</span></div>`;
+}
+
+/* ============ render: category chips ============ */
+const catChipsEl = document.getElementById('categoryChips');
+CATEGORIES.forEach(c=>{
+  const chip = document.createElement('div');
+  chip.className='chip'; chip.textContent=c.label; chip.dataset.cat=c.id;
+  chip.addEventListener('click', ()=>{
+    if(state.cats.has(c.id)) state.cats.delete(c.id); else state.cats.add(c.id);
+    chip.classList.toggle('active');
+    markStep(2);
+    renderCards();
+  });
+  catChipsEl.appendChild(chip);
+});
+
+/* ============ render: city rail ============ */
+const cityRail = document.getElementById('cityRail');
+function renderCityRail(){
+  cityRail.innerHTML = CITIES.map(c=>{
+    const p = cityProgress(c.id);
+    return `<div class="city-card ${c.id===state.city?'active':''}" data-city="${c.id}">
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-meta">${p.count}/${p.total} categorias · ${p.pct}%</div>
+      <div class="cc-bar"><div class="cc-bar-fill" style="width:${p.pct}%;"></div></div>
+    </div>`;
+  }).join('');
+  cityRail.querySelectorAll('.city-card').forEach(el=>{
+    el.addEventListener('click', ()=> selectCity(el.dataset.city));
+  });
+}
+
+function selectCity(id){
+  state.city = id;
+  document.getElementById('boardCity').textContent = CITIES.find(c=>c.id===id).name;
+  const p = cityProgress(id);
+  document.getElementById('progressPct').textContent = p.pct+'%';
+  document.getElementById('progressFill').style.width = p.pct+'%';
+  document.getElementById('progressStatus').textContent = `${p.count} de ${p.total} categorias cadastradas nesta cidade`;
+  renderCityRail();
+  renderCards();
+  renderMap();
+  markStep(1);
+}
+
+function markStep(n){
+  document.querySelectorAll('.route-step').forEach(el=>{
+    el.classList.toggle('active', parseInt(el.dataset.step) <= n);
+  });
+}
+
+/* ============ cards ============ */
+function getFiltered(){
+  let list = SPOTS.filter(s=>s.city===state.city);
+  if(state.cats.size) list = list.filter(s=> state.cats.has(s.cat));
+  if(state.search.trim()){
+    const q = state.search.trim().toLowerCase();
+    list = list.filter(s=> s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q));
+  }
+  if(state.minRating) list = list.filter(s=> s.rating >= state.minRating);
+  if(state.price) list = list.filter(s=> s.price === state.price);
+  if(state.sort==='rating') list=[...list].sort((a,b)=>b.rating-a.rating);
+  if(state.sort==='price-asc') list=[...list].sort((a,b)=>a.price-b.price);
+  if(state.sort==='price-desc') list=[...list].sort((a,b)=>b.price-a.price);
+  return list;
+}
+
+function renderCards(){
+  const grid = document.getElementById('cardsGrid');
+  const list = getFiltered();
+  const cityName = CITIES.find(c=>c.id===state.city).name;
+  document.getElementById('resultsTitle').textContent = `Resultados — ${cityName}`;
+  document.getElementById('resultsCount').textContent = `${list.length} experiência${list.length===1?'':'s'} encontrada${list.length===1?'':'s'}`;
+  markStep(3);
+
+  if(!list.length){
+    grid.innerHTML = `<div class="empty-state">
+      <div class="glyph">— NENHUM RESULTADO —</div>
+      <h3>Nada encontrado com esses filtros</h3>
+      <p>Ajuste a busca ou remova algum filtro.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(s=>`
+    <div class="card" data-id="${s.id}">
+      <div class="card-media">
+        <img src="${s.gallery[0]}" alt="${s.name}" loading="lazy">
+        <div class="card-tag">${catLabel(s.cat)}</div>
+        ${s.video?`<div class="card-video-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>`:''}
+        <div class="card-price">${priceLabel(s.price)}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-city">${cityName}</div>
+        <div class="card-title">${s.name}</div>
+        <div class="card-desc">${s.desc}</div>
+        <div class="card-footer">
+          ${dotsHTML(s.rating)}
+          <span class="mono" style="font-size:11px; color:var(--gray);">${s.reviews.length} avaliaç${s.reviews.length===1?'ão':'ões'}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.card').forEach(card=> card.addEventListener('click', ()=> openModal(card.dataset.id)));
+}
+
+/* ============ map ============ */
+function renderMap(){
+  const city = CITIES.find(c=>c.id===state.city);
+  const p = cityProgress(city.id);
+  const iframe = document.getElementById('mapIframe');
+  const lock = document.getElementById('mapLock');
+  const badge = document.getElementById('mapBadge');
+  iframe.src = osmEmbedUrl(city.lat, city.lon, 0.05);
+  const gmapsUrl = city.gmaps || `https://www.google.com/maps/@${city.lat},${city.lon},14z`;
+  document.getElementById('gmapsLink').href = gmapsUrl;
+  if(p.pct < 100){
+    lock.style.display='flex';
+    badge.textContent = `mapa em expansão · ${p.pct}%`;
+    badge.style.background = '#e2b93b';
+    document.getElementById('lockMsg').textContent = `${city.name} ainda tem ${p.total-p.count} categoria(s) sem cadastro. O mapa completo libera assim que restaurantes, hotéis, passeios e pontos turísticos estiverem todos ativos.`;
+  } else {
+    lock.style.display='none';
+    badge.textContent = 'mapa liberado';
+    badge.style.background = 'var(--mint)';
+  }
+}
+
+/* ============ geolocation ============ */
+let userGeo = null; // {lat, lon} — só existe em memória, nunca salvo
+
+function activateGeo(){
+  if(!navigator.geolocation){
+    showToast('geolocalização não suportada neste navegador');
+    return;
+  }
+  showToast('solicitando permissão de localização...');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude, longitude, accuracy} = pos.coords;
+    userGeo = {lat: latitude, lon: longitude};
+    document.getElementById('geoLat').textContent = latitude.toFixed(4);
+    document.getElementById('geoLon').textContent = longitude.toFixed(4);
+    document.getElementById('geoAcc').textContent = Math.round(accuracy);
+    let nearest = CITIES[0], best = Infinity;
+    CITIES.forEach(c=>{
+      const d = haversine(latitude, longitude, c.lat, c.lon);
+      if(d < best){ best = d; nearest = c; }
+    });
+    document.getElementById('geoNearest').textContent = nearest.name;
+    const mapDiv = document.getElementById('geoMap');
+    mapDiv.innerHTML = `<iframe src="${osmEmbedUrl(latitude, longitude, 0.01)}" loading="lazy"></iframe>`;
+    renderNearby();
+    showToast('localização ativada ✓');
+  }, err=>{
+    let msg = 'não foi possível obter sua localização';
+    if(err.code === err.PERMISSION_DENIED) msg = 'permissão de localização negada';
+    showToast(msg);
+  });
+}
+document.getElementById('geoBtnHeader').addEventListener('click', activateGeo);
+document.getElementById('geoBtnHero').addEventListener('click', activateGeo);
+document.getElementById('geoBtnPanel').addEventListener('click', activateGeo);
+
+/* ---- lugares em destaque perto de mim ---- */
+function renderNearby(){
+  const grid = document.getElementById('nearbyGrid');
+  if(!userGeo){
+    grid.innerHTML = `<div class="nearby-empty">ative a localização para ver os destaques mais próximos</div>`;
+    return;
+  }
+  const withDist = SPOTS.map(s=>({...s, dist: haversine(userGeo.lat, userGeo.lon, s.lat, s.lon)}))
+    .sort((a,b)=>a.dist-b.dist)
+    .slice(0,6);
+  grid.innerHTML = withDist.map(s=>{
+    const cityName = CITIES.find(c=>c.id===s.city).name;
+    return `<div class="nearby-card" data-id="${s.id}">
+      <img src="${s.gallery[0]}" alt="${s.name}" loading="lazy">
+      <div class="nc-title">${s.name}</div>
+      <div class="nc-meta"><span>${cityName} · ${catLabel(s.cat)}</span><span class="nc-dist">${s.dist.toFixed(1)} km</span></div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.nearby-card').forEach(el=>{
+    el.addEventListener('click', ()=> openModal(el.dataset.id));
+  });
+}
+
+/* ============ modal ============ */
+let modalGalleryIdx = 0, modalShowVideo = false;
+function openModal(id){
+  const s = SPOTS.find(x=>x.id===id);
+  if(!s) return;
+  modalGalleryIdx = 0; modalShowVideo = false;
+  const cityName = CITIES.find(c=>c.id===s.city).name;
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <div class="modal-media" id="modalMedia">
+      <img src="${s.gallery[0]}" id="modalImg" alt="${s.name}">
+      <button class="modal-close" id="modalClose"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="gallery-dots" id="galleryDots">${s.gallery.map((_,i)=>`<i class="${i===0?'on':''}" data-i="${i}"></i>`).join('')}</div>
+      ${s.video?`<div class="media-toggle"><button id="toggleVideo">▶ vídeo</button></div>`:''}
+    </div>
+    <div class="modal-body">
+      <div class="modal-top">
+        <div>
+          <div class="card-city">${cityName} · ${catLabel(s.cat)}</div>
+          <div class="modal-title">${s.name}</div>
+        </div>
+        ${dotsHTML(s.rating)}
+      </div>
+      <div class="modal-meta">
+        <div class="m-item">${priceLabel(s.price)}</div>
+        <div class="m-item">${cityName}</div>
+        <div class="m-item">${s.reviews.length} avaliaç${s.reviews.length===1?'ão':'ões'}</div>
+      </div>
+      <p class="modal-desc">${s.desc} Ideal para quem quer sair do óbvio — reserve com antecedência e chegue com tempo para aproveitar sem pressa.</p>
+      <div class="howto">
+        <h4>Como chegar</h4>
+        <p class="howto-hint">${userGeo ? 'Rota calculada a partir da sua localização atual.' : 'Ative sua localização na seção "Sua localização" para uma rota a partir de onde você está.'}</p>
+        <div class="howto-opts">
+          <a href="${gmapsDirUrl(s,'driving')}" target="_blank" rel="noopener">🚗 De carro</a>
+          <a href="${gmapsDirUrl(s,'walking')}" target="_blank" rel="noopener">🚶 A pé</a>
+          <a href="${gmapsDirUrl(s,'transit')}" target="_blank" rel="noopener">🚌 Transporte público</a>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="reviews-head"><h4>Avaliações</h4><span class="mono" style="font-size:11px; color:var(--gray);">${s.reviews.length} no total</span></div>
+      <div id="reviewsList">
+        ${s.reviews.map(r=>`<div class="review">
+          <div class="review-top"><span class="review-name">${r.name}</span><span class="review-date">${r.date}</span></div>
+          ${dotsHTML(r.rating)}
+          <div class="review-comment">${r.comment}</div>
+        </div>`).join('')}
+      </div>
+      <div class="review-form">
+        <h4>Deixe sua avaliação</h4>
+        <div class="star-pick" id="starPick">${[1,2,3,4,5].map(i=>`<button data-v="${i}">★</button>`).join('')}</div>
+        <div class="rf-row"><input type="text" id="reviewName" placeholder="Seu nome"></div>
+        <div class="rf-row" style="margin-top:10px;"><textarea id="reviewComment" rows="2" placeholder="Como foi sua experiência?"></textarea></div>
+        <div style="margin-top:12px;"><button class="btn btn-mint btn-sm" id="submitReview">Publicar avaliação</button></div>
+      </div>
+    </div>
+  `;
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+  content.querySelectorAll('#galleryDots i').forEach(dot=>{
+    dot.addEventListener('click', ()=>{ modalGalleryIdx = parseInt(dot.dataset.i); modalShowVideo=false; updateModalMedia(s); });
+  });
+  const vidBtn = document.getElementById('toggleVideo');
+  if(vidBtn) vidBtn.addEventListener('click', ()=>{ modalShowVideo=!modalShowVideo; updateModalMedia(s); });
+  let picked=0;
+  const starBtns = content.querySelectorAll('#starPick button');
+  starBtns.forEach(b=> b.addEventListener('click', ()=>{ picked=parseInt(b.dataset.v); starBtns.forEach(x=>x.classList.toggle('on', parseInt(x.dataset.v)<=picked)); }));
+  document.getElementById('submitReview').addEventListener('click', ()=>{
+    const name=document.getElementById('reviewName').value.trim();
+    const comment=document.getElementById('reviewComment').value.trim();
+    if(!name || !comment || !picked){ showToast('preencha nome, comentário e nota antes de publicar'); return; }
+    s.reviews.unshift({name, rating:picked, date:'agora', comment});
+    showToast('avaliação publicada nesta sessão ✓');
+    openModal(id);
+    renderCards();
+  });
+}
+function updateModalMedia(s){
+  const media = document.getElementById('modalMedia');
+  const existingVid = media.querySelector('video');
+  if(existingVid) existingVid.remove();
+  const imgEl = document.getElementById('modalImg');
+  if(modalShowVideo && s.video){
+    imgEl.style.display='none';
+    const v=document.createElement('video'); v.src=s.video; v.controls=true; v.autoplay=true; v.loop=true; v.muted=true;
+    media.insertBefore(v, media.firstChild);
+    document.getElementById('toggleVideo').classList.add('on');
+  } else {
+    imgEl.style.display='block'; imgEl.src=s.gallery[modalGalleryIdx];
+    const vb=document.getElementById('toggleVideo'); if(vb) vb.classList.remove('on');
+  }
+  document.querySelectorAll('#galleryDots i').forEach((d,i)=> d.classList.toggle('on', i===modalGalleryIdx && !modalShowVideo));
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow=''; }
+
+/* ============ toast ============ */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ============ events ============ */
+document.getElementById('searchInput').addEventListener('input', e=>{ state.search=e.target.value; markStep(2); renderCards(); });
+document.getElementById('ratingFilter').addEventListener('change', e=>{ state.minRating=parseFloat(e.target.value); markStep(2); renderCards(); });
+document.getElementById('priceFilter').addEventListener('change', e=>{ state.price=parseInt(e.target.value); markStep(2); renderCards(); });
+document.getElementById('sortFilter').addEventListener('change', e=>{ state.sort=e.target.value; renderCards(); });
+document.getElementById('exploreBtn').addEventListener('click', ()=> document.getElementById('citySection').scrollIntoView({behavior:'smooth'}));
+document.getElementById('mapJump').addEventListener('click', ()=> document.getElementById('mapSection').scrollIntoView({behavior:'smooth'}));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ============ scroll reveal ============ */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+}, {threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+/* ============ init ============ */
+renderCityRail();
+selectCity(state.city);
+</script>
+</body>
+</html>
